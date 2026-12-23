@@ -115,32 +115,12 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:24px 0 32px;colo
   <div class="cols">
    <div><h3>Shop</h3><p>Maya Aqua Fish<br>Owner: Mr. Nidhu Naskar<br>Lakshmikantapur,<br>Brindabanpur Agricultural Office<br><a href="https://maps.app.goo.gl/tzJZNmWdktrHBCtK7" target="_blank" rel="noopener">Open in Google Maps</a></p></div>
    <div><h3>Phone</h3><p><a href="tel:+919002250448">9002250448</a><br><a href="tel:+919339530408">9339530408</a></p></div>
-   <div><h3>WhatsApp and email</h3><p><a href="https://wa.me/919339630408" target="_blank" rel="noopener">9339630408</a><br><a href="mailto:nidhunaskar4@gmail.com">nidhunaskar4@gmail.com</a></p></div>
+   <div><h3>WhatsApp and email</h3><p><a href="https://wa.me/919339530408" target="_blank" rel="noopener">9339530408</a><br><a href="mailto:nidhunaskar4@gmail.com">nidhunaskar4@gmail.com</a></p></div>
   </div>
  </section>
 </main>
 
-<main class="wrap" id="adminMain" hidden>
- <section>
-  <h2>Manage fish (owner)</h2>
-  <p class="sub">Add fish with a photo, change prices and mark fish out of stock.</p>
-  <form class="aform" id="fishForm">
-   <input type="hidden" id="fid">
-   <label>Photo<input id="fimg" type="file" accept="image/*"></label>
-   <label>Name<input id="fname" required></label>
-   <label>Type<input id="fcat" list="cats" required placeholder="e.g. Community"><datalist id="cats"></datalist></label>
-   <label>Price (₹)<input id="fprice" type="number" min="0" required></label>
-   <label>Short note (optional)<input id="fnote" placeholder="e.g. 5 cm · Peaceful"></label>
-   <div class="acts"><button class="btn" type="submit" id="fsave">Add fish</button> <button class="btn line" type="button" id="fcancel" hidden>Cancel</button></div>
-  </form>
-  <div class="msg" id="amsg" hidden></div>
-  <div id="alist"></div>
-  <h2 style="margin-top:32px">Show your changes to customers</h2>
-  <ol class="steps"><li><b>Click “Download fish-data.json”.</b></li><li><b>Open your GitHub repository, click Add file, then Upload files, and drag in fish-data.json. Click Commit changes.</b></li><li><b>Wait 1–2 minutes. The live site updates.</b></li></ol>
-  <div class="acts"><button class="btn" type="button" id="dl">Download fish-data.json</button> <button class="btn line" type="button" id="reset">Discard my changes</button> <a class="btn line" href="#top">Back to shop</a></div>
- </section>
-</main>
-<footer><div class="wrap">© Maya Aqua Fish · <a href="#admin">Owner: manage fish</a></div></footer>
+<footer><div class="wrap">© Maya Aqua Fish</div></footer>
 
 <aside class="drawer" id="drawer" aria-label="Cart">
  <h2>Your cart <button class="x" id="closeCart" aria-label="Close cart">×</button></h2>
@@ -186,7 +166,7 @@ async function fetchPublished(){
 }
 function chips(){const cats=["All",...new Set(FISH.map(f=>f.cat))];if(!cats.includes(cat))cat="All";
  $('chips').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
- $('cats').innerHTML=cats.slice(1).map(c=>`<option value="${esc(c)}">`).join('')}
+ 0}
 $('chips').onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;chips();grid()}};
 $('q').oninput=e=>{term=e.target.value.toLowerCase();grid()};
 $('sort').onchange=e=>{sort=e.target.value;grid()};
@@ -212,37 +192,9 @@ $('orderForm').onsubmit=e=>{e.preventDefault();
  const text=`Hello Maya Aqua Fish, I’d like to order: ${L.map(x=>x.f.name+" x"+x.q).join(", ")}. Total: ${money(total)}. Name: ${$('nm').value}. Phone: ${$('ph').value}. ${$('mode').value}.`;
  d.textContent="Your order message is ready. Tap the button to send it on WhatsApp.";
  const a=document.createElement('a');a.className="btn";a.style.cssText="display:block;text-align:center;margin-top:10px";
- a.href="https://wa.me/919339630408?text="+encodeURIComponent(text);a.target="_blank";a.rel="noopener";a.textContent="Send on WhatsApp";d.appendChild(a);
+ a.href="https://wa.me/919339530408?text="+encodeURIComponent(text);a.target="_blank";a.rel="noopener";a.textContent="Send on WhatsApp";d.appendChild(a);
 };
-/* ---- Owner area (#admin) ---- */
-const msg=t=>{$('amsg').hidden=!t;$('amsg').textContent=t||""};
-function persist(){try{localStorage.setItem(DRAFT,JSON.stringify(FISH))}catch(e){msg("This device is out of storage space. Use smaller photos or delete some fish.")}chips();alist()}
-function alist(){
- $('alist').innerHTML=FISH.length?FISH.map(f=>`<div class="arow"><div class="th">${pic(f)}</div><div class="ai"><b>${esc(f.name)}</b><br><span class="meta">${esc(f.cat)} · ${money(f.price)}</span></div><label class="stk"><input type="checkbox" data-s="${esc(f.id)}" ${inStock(f)?'checked':''}> In stock</label><button class="add" data-e="${esc(f.id)}">Edit</button><button class="add" data-d="${esc(f.id)}">Delete</button></div>`).join(''):'<p class="meta">No fish yet. Add your first fish above.</p>';
-}
-function resetForm(){$('fishForm').reset();$('fid').value="";$('fsave').textContent="Add fish";$('fcancel').hidden=true}
-$('fcancel').onclick=()=>{resetForm();msg("")};
-$('alist').onclick=e=>{const t=e.target,ed=t.dataset.e,de=t.dataset.d;
- if(ed){const f=FISH.find(x=>x.id===ed);$('fid').value=f.id;$('fname').value=f.name;$('fcat').value=f.cat;$('fprice').value=f.price;$('fnote').value=f.note||"";$('fsave').textContent="Save changes";$('fcancel').hidden=false;$('fishForm').scrollIntoView();msg("Editing "+f.name+". Choose a new photo only if you want to replace it.")}
- if(de){if(t.dataset.sure){FISH=FISH.filter(x=>x.id!==de);persist();msg("Fish deleted.")}else{t.dataset.sure="1";t.textContent="Tap again to delete"}}};
-$('alist').onchange=e=>{const s=e.target.dataset.s;if(s){FISH.find(x=>x.id===s).inStock=e.target.checked;persist();msg("Stock updated. Download and upload fish-data.json to show it to customers.")}};
-function resize(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
-$('fishForm').onsubmit=async e=>{e.preventDefault();
- const id=$('fid').value,f=FISH.find(x=>x.id===id),file=$('fimg').files[0];let img=f?f.img:"";
- if(file){try{img=await resize(file)}catch(err){msg("That photo could not be read. Try a different image.");return}}
- const d={name:$('fname').value.trim(),cat:$('fcat').value.trim(),price:Number($('fprice').value),note:$('fnote').value.trim(),img};
- if(f)Object.assign(f,d);else FISH.push({id:"f"+Date.now(),inStock:true,...d});
- persist();resetForm();msg("Saved on this device. Now download fish-data.json and upload it to GitHub to show it to customers.")};
-$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({fish:FISH})],{type:"application/json"}));a.download="fish-data.json";document.body.appendChild(a);a.click();a.remove();msg("Downloaded. Upload fish-data.json to your GitHub repository.")};
-$('reset').onclick=()=>{try{localStorage.removeItem(DRAFT)}catch(e){}FISH=clone(published);persist();resetForm();msg("Changes discarded. Showing the live fish list.")};
-async function init(){
- if(!published)await fetchPublished();
- const admin=location.hash==="#admin";
- FISH=admin?(getDraft()||clone(published)):clone(published);
- $('adminMain').hidden=!admin;$('top').hidden=admin;
- chips();grid();alist();render();
-}
-window.onhashchange=init;init();
+(async()=>{await fetchPublished();FISH=clone(published);chips();grid();render()})();
 </script>
 </body>
 </html>
